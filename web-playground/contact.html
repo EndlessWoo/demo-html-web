@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>联系我们 - My Gallery Website</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 导航栏容器 -->
+    <div id="nav-container"></div>
+    
+    <div class="contact-container">
+        <h1>联系我们</h1>
+        <p>为了防止垃圾邮件，请先完成验证。</p>
+        
+        <!-- 验证区域 -->
+        <div id="verification-section" class="verification-box">
+            <h3>🔒 请回答数学问题</h3>
+            <div class="math-question" id="math-question">5 + 3 = ?</div>
+            <div class="math-input">
+                <input type="text" id="math-answer" placeholder="请输入答案" autocomplete="off">
+                <button onclick="verifyAnswer()" class="verify-btn">验证</button>
+            </div>
+            <div id="message" class="message"></div>
+        </div>
+        
+        <!-- 联系信息显示区域 -->
+        <div id="contact-info" class="contact-info" style="display:none;">
+            <h3>✅ 验证成功！</h3>
+            <!-- <div class="contact-item">
+                <strong>📧 邮箱地址：</strong><span id="email-display"></span>
+            </div> -->
+            <div class="contact-item">
+                <strong>📱 联系电话：</strong><span id="phone-display"></span>
+            </div>
+        </div>
+    </div>
+    
+    <div class="back-link">
+        <a href="index.html">← 返回首页</a>
+    </div>
+    
+    <footer>
+        <p>&copy; 2025 My Gallery Website</p>
+    </footer>
+    
+    <script>
+    // 导航栏加载
+    (function() {
+        const currentPage = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
+        fetch('navigation.html')
+            .then(response => response.text())
+            .then(navHTML => {
+                document.getElementById('nav-container').innerHTML = navHTML;
+                document.querySelectorAll('.main-nav a').forEach(link => {
+                    if (link.getAttribute('data-page') === currentPage) {
+                        link.classList.add('active');
+                    }
+                });
+            })
+            .catch(error => console.error('导航栏加载失败:', error));
+    })();
+    
+    // 验证逻辑
+    let correctAnswer;
+    let attempts = 0;
+    
+    function generateQuestion() {
+       const num1 = Math.floor(Math.random() * 10) + 1;
+       const num2 = Math.floor(Math.random() * 10) + 1;
+       const ops = ['+', '-', '×'];
+       const op = ops[Math.floor(Math.random() * ops.length)];
+    
+       if (op === '+') {
+           correctAnswer = num1 + num2;
+        } else if (op === '-') {
+           // 确保减法结果为正数
+           const larger = Math.max(num1, num2);
+           const smaller = Math.min(num1, num2);
+           correctAnswer = larger - smaller;
+           document.getElementById('math-question').textContent = `${larger} - ${smaller} = ?`;
+            document.getElementById('math-answer').value = '';
+            document.getElementById('math-answer').focus();
+            return;
+        } else {
+            correctAnswer = num1 * num2;
+        }
+
+        document.getElementById('math-question').textContent = `${num1} ${op} ${num2} = ?`;
+        document.getElementById('math-answer').value = '';
+        document.getElementById('math-answer').focus();
+    }
+
+    
+    function verifyAnswer() {
+        const input = document.getElementById('math-answer').value.trim();
+        const userAnswer = parseInt(input);
+        const messageDiv = document.getElementById('message');
+        
+        if (!input || isNaN(userAnswer)) {
+            messageDiv.textContent = '请输入有效数字';
+            messageDiv.className = 'message error';
+            return;
+        }
+        
+        if (userAnswer === correctAnswer) {
+            messageDiv.textContent = '验证成功！正在显示联系信息...';
+            messageDiv.className = 'message success';
+            document.querySelector('.verify-btn').disabled = true;
+            
+            setTimeout(() => {
+                document.getElementById('verification-section').style.display = 'none';
+                document.getElementById('contact-info').style.display = 'block';
+                showContactInfo();
+            }, 1000);
+        } else {
+            attempts++;
+            if (attempts >= 3) {
+                messageDiv.textContent = '错误次数过多，3秒后刷新页面';
+                messageDiv.className = 'message error';
+                setTimeout(() => location.reload(), 3000);
+            } else {
+                messageDiv.textContent = `答案错误，还有 ${3 - attempts} 次机会`;
+                messageDiv.className = 'message error';
+                setTimeout(() => {
+                    messageDiv.textContent = '';
+                    generateQuestion();
+                }, 1500);
+            }
+        }
+    }
+    
+    // 通用ASCII还原函数
+    function asciiToText(asciiArray) {
+        return asciiArray.map(c => String.fromCharCode(c)).join('');
+    }
+    
+    function showContactInfo() {
+        // 联系信息ASCII码数组，使用ASCII码防止被爬虫抓取
+        // 邮箱示例：your@example.com
+        const emailAscii = [121, 111, 117, 114, 64, 101, 120, 97, 109, 112, 108, 101, 46, 99, 111, 109];
+        
+        // 电话示例：+86 138-1234-5678
+        const phoneAscii = [43, 56, 54, 32, 49, 51, 56, 45, 49, 50, 51, 52, 45, 53, 54, 55, 56];
+        
+        // 使用通用函数还原并显示
+        // document.getElementById('email-display').textContent = asciiToText(emailAscii);
+        document.getElementById('phone-display').textContent = asciiToText(phoneAscii);
+    }
+    
+    // 初始化和回车键
+    document.addEventListener('DOMContentLoaded', generateQuestion);
+    document.addEventListener('keypress', function(e) {
+        if (e.target.id === 'math-answer' && e.key === 'Enter') {
+            verifyAnswer();
+        }
+    });
+    </script>
+</body>
+</html>

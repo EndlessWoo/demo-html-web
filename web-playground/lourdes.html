@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My First Web</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 导航栏开始 -->
+    <div id="nav-container"></div>
+    <!-- 导航栏结束 -->
+    <!-- 图文内容 -->    
+    <h1>Our Mother of Lourdes</h1>  
+    <div class="image-block">
+        <img src="images/Lourdes.png" alt="Lourdes">
+        <h2>Rosary Pray</h2>
+        <p>Hail Mary, full of grace.</p>
+        <p>The Lord is with thee.</p>
+        <p>Blessed art thou among women,</p>
+        <p>and blessed is the fruit of thy womb, Jesus.</p>
+        <p>Holy Mary, Mother of God,</p>
+        <p>pray for us sinners,</p>
+        <p>now and at the hour of our death. Amen.</p>
+    </div>
+
+    <!-- 添加返回链接 -->
+    <div class="back-link">
+        <a href="index.html">&larr; 返回主页</a>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 My Gallery Website</p>
+    </footer>
+ 
+        <!-- 用于重载导航栏： -->
+<script>
+(function() {
+    const currentPage = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
+    
+    fetch('navigation.html')
+        .then(response => response.text())
+        .then(navHTML => {
+            document.getElementById('nav-container').innerHTML = navHTML;
+            document.querySelectorAll('.main-nav a').forEach(link => {
+                if (link.getAttribute('data-page') === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+        })
+        .catch(error => console.error('导航栏加载失败:', error));
+})();
+</script>
+
+</body>
+</html>

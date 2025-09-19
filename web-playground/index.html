@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Gallery Website</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <h1>Welcome to My Gallery</h1>
+        <p>Explore different collections of images and stories</p>
+    </header>
+    
+    <!-- 导航栏开始 -->
+    <div id="nav-container"></div>
+    <!-- 导航栏结束 -->
+    
+    <div class="image-block">
+        <img src="images/background.jpg" alt="首页背景图片">
+    </div>
+    
+    <footer>
+        <p>&copy; 2025 My Gallery Website</p>
+    </footer>
+
+    <!-- 用于重载导航栏： -->
+<script>
+        // 导航栏加载功能 - 使用立即执行函数避免污染全局作用域
+(function() {
+        // 获取当前页面的文件名，用于判断当前激活的导航项
+        // window.location.pathname 获取当前页面的路径（如：/about.html）
+        // .split('/').pop() 用斜杠分割路径，取最后一部分（文件名）
+        // .replace('.html', '') 移除.html后缀，只保留页面名称
+        // || 'index' 如果没有文件名（比如根目录），默认设为'index'
+    const currentPage = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
+        
+        // 使用fetch API异步获取导航栏HTML文件
+        // fetch是现代浏览器提供的网络请求API，返回Promise对象
+    fetch('navigation.html')
+        .then(response => response.text())// 第一个.then处理fetch请求的响应 ；response是fetch返回的Response对象 ；.text()方法将响应内容转换为纯文本格式
+        .then(navHTML => {// 第二个.then处理转换后的HTML文本；navHTML参数自动接收上一步的返回值（“response”中的HTML字符串文本）
+            document.getElementById('nav-container').innerHTML = navHTML;// navHTML参数包含了navigation.html文件的全部内容；getElementById('nav-container') 找到id为nav-container的元素； .innerHTML 将导航HTML设置为该容器的内部HTML内容
+            document.querySelectorAll('.main-nav a').forEach(link => {// 将获取到的导航栏HTML插入到页面中：选择所有class为main-nav下的a标签； forEach遍历每个链接元素
+                if (link.getAttribute('data-page') === currentPage) {// 检查每个链接的data-page属性是否等于当前页面名称； getAttribute('data-page') 获取链接的data-page属性值   
+                    link.classList.add('active');// 如果匹配当前页面，就给这个链接添加active类名
+                }
+            });
+        })
+            // .catch处理可能出现的错误
+            // 如果fetch请求失败或HTML解析出错，会执行这里的代码
+            // error参数包含错误信息
+        .catch(error => console.error('导航栏加载失败:', error));
+})();// 立即执行函数结束 - ()表示立即调用这个匿名函数
+</script>
+
+</body>
+</html>

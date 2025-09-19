@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>常用经文</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- 导航栏开始 -->
+    <div id="nav-container"></div>
+    <!-- 导航栏结束 -->
+    <h1>常用经文</h1>
+    <div class="scripture-layout">
+        <aside class="scripture-sidebar">
+            <ul>
+                <li><a href="#demo1" class="sidebar-link">demo1</a></li>
+                <li><a href="#demo2" class="sidebar-link">demo2</a></li>
+            </ul>
+        </aside>
+
+        <section class="scripture-image">
+            <img id="demo1-img" src="images/Lourdes.png" alt="露德圣母-玫瑰经">
+            <img id="demo2-img" src="images/Landscape.jpg" alt="美丽的朝圣地图片" style="display:none">
+        </section>
+
+        <section class="scripture-content">
+            <div id="demo1-content" class="scripture-block">
+                <h2>露德圣母-玫瑰经</h2>
+                <p>万福玛利亚，你充满圣宠，主与你同在。<br><br>
+                你在妇女中受赞美，你的亲子耶稣同受赞美。<br><br>
+                天主圣母玛利亚，求你现在和我们临终时，为我们罪人祈求天主。<br><br>
+                阿们。</p>
+            </div>
+            
+            <div id="demo2-content" class="scripture-block" style="display:none">
+                <h2>朝圣地</h2>
+                <p>美丽的朝圣地<br><br>
+                位于法国露德地区的大教堂。</p>
+            </div>
+        </section>
+    </div>
+
+    <div class="back-link">
+        <a href="index.html">&larr; 返回主页</a>
+    </div>
+
+    <footer>
+        <p>&copy; 2025 My Gallery Website</p>
+    </footer>
+
+<script>
+// Demo1和Demo2切换功能（增强版 - 包含活跃状态）
+    document.querySelectorAll('.sidebar-link').forEach(function(link) {
+    link.addEventListener('click', function(e) {
+        e.preventDefault();
+        
+        // 获取目标ID（demo1 或 demo2）
+        var target = this.getAttribute('href').replace('#', '');
+        
+        // === 1. 切换图片显示 ===
+        document.getElementById('demo1-img').style.display = target === 'demo1' ? 'block' : 'none';
+        document.getElementById('demo2-img').style.display = target === 'demo2' ? 'block' : 'none';
+        
+        // === 2. 切换内容显示 ===
+        document.getElementById('demo1-content').style.display = target === 'demo1' ? 'block' : 'none';
+        document.getElementById('demo2-content').style.display = target === 'demo2' ? 'block' : 'none';
+        
+        // === 3. 新增：设置活跃状态 ===
+        // 首先移除所有侧边栏链接的活跃状态
+        document.querySelectorAll('.sidebar-link').forEach(function(sidebarLink) {
+            sidebarLink.classList.remove('active');
+        });        
+        // 然后为当前点击的链接添加活跃状态
+        this.classList.add('active');
+    });
+});
+
+// === 4. 页面加载时设置默认活跃状态 ===
+document.addEventListener('DOMContentLoaded', function() {
+    // 默认激活 demo1（也可以改为 demo2）
+    const defaultDemo = document.querySelector('.sidebar-link[href="#demo1"]');
+    if (defaultDemo) {
+        defaultDemo.classList.add('active');
+    }
+});
+</script>
+
+
+        <!-- 用于重载导航栏： -->
+<script>
+(function() {
+    const currentPage = window.location.pathname.split('/').pop().replace('.html', '') || 'index';
+    
+    fetch('navigation.html')
+        .then(response => response.text())
+        .then(navHTML => {
+            document.getElementById('nav-container').innerHTML = navHTML;
+            document.querySelectorAll('.main-nav a').forEach(link => {
+                if (link.getAttribute('data-page') === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+        })
+        .catch(error => console.error('导航栏加载失败:', error));
+})();
+</script>
+
+</body>
+</html>
